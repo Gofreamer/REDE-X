@@ -72,7 +72,7 @@ function displayHandle(h) {
 
 function linkify(text) {
   return escapeHTML(text || '')
-    .replace(/@([a-z0-9_]{2,24})/gi, '<button type="button" class="tag mention-link" onclick="event.stopPropagation();openProfile(\'$1\')">@$1</button>')
+    .replace(/@([a-z0-9_]{1,24})/gi, '<button type="button" class="tag mention-link" onclick="event.stopPropagation();openProfile(\'$1\')">@$1</button>')
     .replace(/#([a-z0-9_]{2,32})/gi, '<button type="button" class="tag hashtag-link" onclick="event.stopPropagation();filterByTag(\'$1\')">#$1</button>')
     .replace(/\n/g, '<br>');
 }
