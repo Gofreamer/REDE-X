@@ -119,6 +119,10 @@ function showView(view) {
   if (state.activePost) closePostModal(false);
   closeSearch(false);
   closeCompose(false);
+  if (state.currentView === 'admin' && view !== 'admin' && typeof postDrafts !== 'undefined') {
+    postDrafts.release();
+    document.getElementById('draft-list')?.remove();
+  }
   state.currentView = view;
   if (view === 'profile' && !state.viewProfileHandle && state.profile?.handle) {
     state.viewProfileHandle = state.profile.handle;

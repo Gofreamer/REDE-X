@@ -102,7 +102,7 @@ function updateChrome() {
   if (typeof renderRightRail === 'function') renderRightRail();
 }
 
-async function createPost({ caption, image, asHandle, asName, publishAt, profileOnly = false, commentsDisabled = false }) {
+async function createPost({ caption, image, asHandle, asName, publishAt, draftId, profileOnly = false, commentsDisabled = false }) {
   if (!state.user || !state.profile) return false;
   const img = (image || '').trim();
   if (!img) {
@@ -143,7 +143,22 @@ async function createPost({ caption, image, asHandle, asName, publishAt, profile
   }
 
   try {
-    const ref = await db.ref('posts').push(post);
+    let ref;
+    if (draftId) {
+      if (!isUserAdmin()) return false;
+      ref = db.ref('posts/' + draftId);
+      post.createdAt = firebase.database.ServerValue.TIMESTAMP;
+      const result = await ref.transaction(existing => existing === null ? post : undefined, undefined, false);
+      if (!result.committed) {
+        const existing = result.snapshot.val();
+        if (!existing) return false;
+        await indexPostByAuthor(draftId, existing);
+        return true;
+      }
+      post.createdAt = result.snapshot.child('createdAt').val();
+    } else {
+      ref = await db.ref('posts').push(post);
+    }
     // Índice leve por autor (histórico de perfil, fora da janela do feed)
     try {
       await indexPostByAuthor(ref.key, post);

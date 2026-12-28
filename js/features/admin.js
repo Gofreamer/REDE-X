@@ -10,10 +10,13 @@ function renderAdmin() {
     return;
   }
 
+  if (adminTab === 'drafts' && el.querySelector('#draft-list')) return;
+  postDrafts.release();
   const tabs = [
     { id: 'vivo', label: 'Ao vivo' },
     { id: 'mesa', label: 'Mesa' },
     { id: 'publicar', label: 'Publicar' },
+    { id: 'drafts', label: 'Rascunhos' },
     { id: 'npcs', label: 'NPCs' },
     { id: 'ia', label: 'IA' },
     { id: 'mod', label: 'Moderação' }
@@ -31,11 +34,13 @@ function renderAdmin() {
         ${adminTab === 'vivo' ? renderAdminVivo() : ''}
         ${adminTab === 'mesa' ? renderAdminMesa() : ''}
         ${adminTab === 'publicar' ? renderAdminPublicar() : ''}
+        ${adminTab === 'drafts' ? postDrafts.panel() : ''}
         ${adminTab === 'npcs' ? renderAdminNpcs() : ''}
         ${adminTab === 'ia' ? renderAdminIA() : ''}
         ${adminTab === 'mod' ? renderAdminMod() : ''}
       </div>
     </div>`;
+  if (adminTab === 'drafts') postDrafts.refresh();
 }
 
 function renderAdminVivo() {
@@ -170,6 +175,7 @@ function renderAdminPublicar() {
           <input class="input" id="adm-schedule" type="datetime-local"/>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Publicar</button>
+        <button type="submit" class="btn btn-ghost btn-block" value="draft">Salvar como rascunho</button>
       </form>
     </section>
     <section class="panel">
@@ -367,13 +373,18 @@ async function adminNpcPost(e) {
   const sched = document.getElementById('adm-schedule')?.value;
   let publishAt = null;
   if (sched) publishAt = new Date(sched).getTime();
-  const ok = await createPost({
+  const options = {
     image: document.getElementById('adm-image').value,
     caption: document.getElementById('adm-caption').value,
     asHandle: handle,
     asName: npc.name || handle,
     publishAt
-  });
+  };
+  if (e.submitter?.value === 'draft') {
+    if (await postDrafts.save(options)) e.target.reset();
+    return;
+  }
+  const ok = await createPost(options);
   if (ok) {
     showToast(publishAt && publishAt > Date.now() ? 'Post agendado.' : 'No ar.');
     e.target.reset();

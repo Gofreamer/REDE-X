@@ -2598,3 +2598,17 @@ body.post-modal-open {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+#compose-share[hidden] { display: none; }
+#compose-save { margin-top: 8px; }
+#draft-list { display: grid; gap: 12px; min-width: 0; }
+.draft-card { min-width: 0; }
+.draft-summary { display: flex; align-items: center; gap: 14px; overflow-wrap: anywhere; }
+.draft-summary img { flex: none; width: 84px; height: 84px; border-radius: 8px; object-fit: cover; }
+.draft-caption { white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.draft-actions { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+.draft-actions button { min-height: 38px; min-width: 38px; }
+.draft-actions button:disabled { opacity: .45; }
+.draft-card.expanded .draft-summary { display: grid; }
+.draft-card.expanded img { width: 100%; height: auto; max-height: 55vh; object-fit: contain; }
+.draft-card.expanded .draft-caption { display: block; }

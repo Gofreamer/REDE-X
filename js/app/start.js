@@ -16,6 +16,9 @@ auth.onAuthStateChanged(user => {
     retryManagedImageRemovals(user.uid);
     initializeNavigation();
   } else {
+    postDrafts.release();
+    postDrafts.resetEditor();
+    document.getElementById('admin-root')?.replaceChildren();
     stopWatchingOpenPost();
     state.user = null;
     state.profile = null;

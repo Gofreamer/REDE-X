@@ -271,6 +271,7 @@ function ensureAiPostModal() {
       <div class="aic-foot">
         <button type="button" class="btn btn-ghost" onclick="closeAiPostReview()">Cancelar</button>
         <button type="button" class="btn btn-ghost" onclick="regenAiPostCaption()">↻ Regenerar legenda</button>
+        <button type="button" class="btn btn-ghost" onclick="publishAiPostReview(true)">Salvar como rascunho</button>
         <button type="button" class="btn btn-primary" id="aip-publish" onclick="publishAiPostReview()">Publicar</button>
       </div>
     </div>`;
@@ -326,7 +327,7 @@ Só o texto da legenda, sem aspas.`;
   }
 }
 
-async function publishAiPostReview() {
+async function publishAiPostReview(saveDraft = false) {
   const handle = normalizeHandleLocal(document.getElementById("aip-handle")?.value);
   const name = document.getElementById("aip-name")?.value.trim() || handle;
   const image = (document.getElementById("aip-image")?.value || "").trim();
@@ -340,6 +341,16 @@ async function publishAiPostReview() {
     return;
   }
   const btn = document.getElementById("aip-publish");
+  if (btn?.disabled) return;
+  if (saveDraft === true) {
+    if (btn) btn.disabled = true;
+    try {
+      if (await postDrafts.save({ image, caption, asHandle: handle, asName: name })) closeAiPostReview();
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+    return;
+  }
   if (btn) { btn.disabled = true; btn.textContent = "Publicando…"; }
   try {
     const ok = await createPost({

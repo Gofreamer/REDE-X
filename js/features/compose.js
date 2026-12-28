@@ -46,6 +46,7 @@ function openComposeAsNpc(handle, name) {
 function closeCompose(recordHistory = true) {
   if (recordHistory && state.navigationOverlay === 'compose' && goBackInApp()) return;
   if (state.navigationOverlay === 'compose') state.navigationOverlay = null;
+  if (typeof postDrafts !== 'undefined') postDrafts.resetEditor();
   state.composeOpen = false;
   document.getElementById('compose-modal')?.classList.remove('open');
 }
@@ -73,10 +74,23 @@ async function submitCompose(e) {
 
   const form = document.getElementById('compose-form');
   const controls = Array.from(form?.querySelectorAll?.('input, textarea, button') || []).filter(el => !el.disabled);
-  const button = form?.querySelector?.('[type="submit"]');
+  const editing = typeof postDrafts !== 'undefined' && postDrafts.editing;
+  const saving = editing || e.submitter?.id === 'compose-save';
+  const button = e.submitter || form?.querySelector?.('[type="submit"]');
+  const originalLabel = button?.textContent;
   composeSubmitting = true;
   controls.forEach(el => { el.disabled = true; });
   try {
+    if (saving) {
+      if (button) button.textContent = 'Salvando…';
+      if (await postDrafts.save(opts, draft, editing)) {
+        form.reset();
+        clearComposeImageDraft();
+        renderComposeImage('');
+        closeCompose();
+      }
+      return;
+    }
     if (draft) {
       if (button) button.textContent = 'Enviando imagem…';
       opts.image = await uploadComposeImage(draft);
@@ -94,7 +108,7 @@ async function submitCompose(e) {
   } finally {
     composeSubmitting = false;
     controls.forEach(el => { el.disabled = false; });
-    if (button) button.textContent = 'Compartilhar';
+    if (button && (!editing || postDrafts.editing)) button.textContent = originalLabel;
   }
 }
 
