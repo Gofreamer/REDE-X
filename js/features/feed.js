@@ -284,12 +284,11 @@ function renderPostModal(id) {
     ? getPostFromMemory(id)
     : (state.posts || []).find(x => x.id === id);
   if (!p) {
-    root.innerHTML = '<p class="text-muted">Post não encontrado.</p>';
+    root.innerHTML = '<div class="sheet-head"><p>Post não encontrado.</p><button class="icon-btn" aria-label="Fechar" onclick="closePostModal()">✕</button></div>';
     return;
   }
   const samePost = root.dataset.renderedPost === id;
   const previousInput = samePost ? root.querySelector('#comment-input') : null;
-  const hadFocus = previousInput && document.activeElement === previousInput;
   const previousScroll = samePost ? root.querySelector('.modal-comments')?.scrollTop : 0;
   root.dataset.renderedPost = id;
   const commentsDisabled = p.commentsDisabled === true;
@@ -301,7 +300,7 @@ function renderPostModal(id) {
   const saved = isSaved(p.id);
   const replyTo = state.replyTo && state.replyTo.postId === id ? state.replyTo : null;
 
-  root.innerHTML = `
+  const markup = `
     <div class="modal-post">
       <div class="modal-post-media">
         <img src="${escapeHTML(p.image)}" alt=""/>
@@ -313,7 +312,7 @@ function renderPostModal(id) {
             <strong>${nameWithVerified(p.name || p.handle, p.handle)}</strong>
             <span>${displayHandle(p.handle)}</span>
           </div>
-          <button class="icon-btn" onclick="closePostModal()">✕</button>
+          <button class="icon-btn" aria-label="Fechar publicação" onclick="closePostModal()">✕</button>
         </div>
         <div class="modal-comments">
           ${p.caption ? `
@@ -363,7 +362,7 @@ function renderPostModal(id) {
               <button type="button" class="ig-reply-cancel" onclick="cancelReply()">✕</button>
             </div>` : ''}
           ${!commentsDisabled ? `<form class="comment-form" onsubmit="submitComment(event, '${p.id}')">
-            <input type="text" id="comment-input" maxlength="240"
+            <input type="text" id="comment-input" maxlength="240" enterkeyhint="send" aria-label="Comentário"
               placeholder="${replyTo ? 'Responder a @' + escapeHTML(replyTo.handle) + '…' : 'Adicione um comentário…'}"
               class="input" autocomplete="off"/>
             <button type="submit" class="btn btn-ghost btn-sm comment-post-btn">Publicar</button>
@@ -371,16 +370,25 @@ function renderPostModal(id) {
         </div>
       </div>
     </div>`;
+  // Manter o campo no DOM evita dispensar o teclado e interromper a composição.
+  if (previousInput && !commentsDisabled) {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const next = template.content;
+    for (const selector of ['.modal-post-media', '.ig-head', '.modal-comments', '.ig-actions', '.admin-post-bar', '.ig-reply-bar']) {
+      const old = root.querySelector(selector);
+      const replacement = next.querySelector(selector);
+      if (!replacement) old?.remove();
+      else if (old) {
+        if (!old.isEqualNode(replacement)) old.replaceWith(replacement);
+      } else root.querySelector('.comment-form').before(replacement);
+    }
+    previousInput.placeholder = next.querySelector('#comment-input').placeholder;
+  } else {
+    root.innerHTML = markup;
+  }
   const list = root.querySelector('.modal-comments');
   if (list) list.scrollTop = previousScroll || 0;
-  const input = root.querySelector('#comment-input');
-  if (input && previousInput) {
-    input.value = previousInput.value;
-    if (hadFocus) {
-      input.focus({ preventScroll: true });
-      input.setSelectionRange(previousInput.selectionStart, previousInput.selectionEnd, previousInput.selectionDirection);
-    }
-  }
 }
 
 function startReply(postId, commentId, handle) {
@@ -433,6 +441,7 @@ async function submitComment(e, postId) {
     const currentReply = state.replyTo?.postId === postId ? state.replyTo : null;
     if (currentReply === replyTo && currentInput?.value === text) {
       currentInput.value = '';
+      currentInput.dispatchEvent(new Event('input', { bubbles: true }));
       state.replyTo = null;
       renderPostModal(postId);
     }

@@ -155,6 +155,6 @@
   });
   document.addEventListener('scroll', position, true);
   window.addEventListener('resize', position);
-  window.visualViewport?.addEventListener('resize', position);
-  window.visualViewport?.addEventListener('scroll', position);
+  window.visualViewport?.addEventListener('resize', () => requestAnimationFrame(position));
+  window.visualViewport?.addEventListener('scroll', () => requestAnimationFrame(position));
 })();

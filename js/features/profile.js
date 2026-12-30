@@ -41,7 +41,7 @@ function renderProfile() {
       ${suspended && !banned ? `<div class="account-status-banner suspended"><strong>Conta suspensa</strong><span>Atividade limitada · decisão da moderação da cidade.</span></div>` : ''}
       <div class="ig-profile-top mobile-only">
         <strong>${escapeHTML(bundle.handle)}${verifiedBadgeHTML(!!bundle.verified)}</strong>
-        ${isMe ? `<button type="button" class="icon-btn" onclick="openEditProfile()">⚙</button>` : ''}
+        ${isMe ? `<button type="button" class="btn btn-ghost btn-sm" onclick="handleLogout()">Sair</button>` : ''}
       </div>
 
       <div class="ig-profile-header">
@@ -67,6 +67,7 @@ function renderProfile() {
           ${isUserAdmin() ? `
             <div class="admin-post-tools" style="margin-top:12px">
               <div class="apt-title">Mesa · este perfil</div>
+              <button type="button" class="btn btn-ghost btn-sm mobile-only" onclick="toggleVerified('${escapeHTML(bundle.handle)}','${escapeHTML(bundle.kind)}')">${bundle.verified ? 'Remover ✓' : 'Verificar ✓'}</button>
               <div class="apt-row">
                 <button type="button" class="btn btn-ghost btn-sm" onclick="openEditProfile()">Editar stats</button>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="adminBoostProfile('${escapeHTML(bundle.handle)}')">Boost seguidores</button>

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0a0a0c"/>
   <link rel="icon" type="image/svg+xml" href="./assets/logo-rg.png"/>
   <link rel="apple-touch-icon" href="./assets/logo-rg.png"/>
-  <link rel="stylesheet" href="./css/styles.css?v=drafts1"/>
+  <link rel="stylesheet" href="./css/styles.css?v=mobile1"/>
 </head>
 <body>
   <!-- AUTH -->
@@ -145,23 +145,23 @@
 
     <!-- Tab bar mobile -->
     <nav class="tabbar">
-      <button type="button" class="tab-btn active" data-view="feed" onclick="showView('feed')">
+      <button type="button" class="tab-btn active" aria-label="Início" data-view="feed" onclick="showView('feed')">
         <span class="tab-ico">⌂</span>
       </button>
-      <button type="button" class="tab-btn" onclick="openCompose()">
+      <button type="button" class="tab-btn" aria-label="Criar" onclick="openCompose()">
         <span class="tab-ico tab-plus">＋</span>
       </button>
-      <button type="button" class="tab-btn" onclick="openSearch()">
+      <button type="button" class="tab-btn" aria-label="Pesquisar" onclick="openSearch()">
         <span class="tab-ico">⌕</span>
       </button>
-      <button type="button" class="tab-btn" data-view="dms" onclick="showView('dms')">
+      <button type="button" class="tab-btn" aria-label="Mensagens" data-view="dms" onclick="showView('dms')">
         <span class="tab-ico">✈</span>
         <span class="nav-badge badge-dm hidden" style="position:absolute">0</span>
       </button>
-      <button type="button" class="tab-btn" data-view="profile" onclick="goMyProfile()">
+      <button type="button" class="tab-btn" aria-label="Perfil" data-view="profile" onclick="goMyProfile()">
         <span class="tab-ico">◎</span>
       </button>
-      <button type="button" class="tab-btn admin-only hidden" data-view="admin" onclick="showView('admin')">
+      <button type="button" class="tab-btn admin-only hidden" aria-label="Administração" data-view="admin" onclick="showView('admin')">
         <span class="tab-ico">✦</span>
       </button>
     </nav>
@@ -271,15 +271,16 @@
   <script src="./js/core/utils.js"></script>
   <script src="./js/services/auth.js"></script>
   <script src="./js/services/database.js?v=drafts1"></script>
-  <script src="./js/features/feed.js?v=20261117-replies"></script>
+  <script src="./js/features/feed.js?v=mobile1"></script>
   <script src="./js/features/compose.js?v=drafts1"></script>
   <script src="./js/features/search.js"></script>
-  <script src="./js/features/mentions.js"></script>
+  <script src="./js/app/mobile.js"></script>
+  <script src="./js/features/mentions.js?v=mobile1"></script>
   <script src="./js/features/drafts.js"></script>
   <script src="./js/features/notifications.js"></script>
-  <script src="./js/features/dms.js"></script>
-  <script src="./js/features/profile.js"></script>
-    <script src="./js/features/admin.js?v=drafts1"></script>
+  <script src="./js/features/dms.js?v=mobile1"></script>
+  <script src="./js/features/profile.js?v=mobile1"></script>
+    <script src="./js/features/admin.js?v=mobile1"></script>
   <script src="./js/app/navigation.js?v=drafts1"></script>
   <script src="./js/app/start.js?v=drafts1"></script>
   <script type="module" src="./js/features/firebase-ai.js?v=drafts1"></script>

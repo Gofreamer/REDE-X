@@ -11,6 +11,10 @@ function renderAdmin() {
   }
 
   if (adminTab === 'drafts' && el.querySelector('#draft-list')) return;
+  // Atualizações do feed não devem interromper o preenchimento da mesa.
+  if (el.dataset.tab === adminTab && el.contains(document.activeElement) &&
+      document.activeElement.matches('input, textarea, select')) return;
+  el.dataset.tab = adminTab;
   postDrafts.release();
   const tabs = [
     { id: 'vivo', label: 'Ao vivo' },

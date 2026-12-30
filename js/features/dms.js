@@ -9,7 +9,7 @@ function renderDMs() {
     ? threads.find(t => t.id === state.activeDmId)
     : null;
 
-  el.innerHTML = `
+  const markup = `
     <div class="dm-layout">
       <div class="dm-list ${active ? 'has-active' : ''}">
         <div class="dm-list-head">
@@ -34,6 +34,20 @@ function renderDMs() {
         ${active ? renderDmChat(active) : `<div class="empty"><h3>DMs</h3><p>Converse com NPCs da mesa. O mestre responde como NPC.</p></div>`}
       </div>
     </div>`;
+  const messages = el.querySelector('#dm-messages');
+  if (active && messages && el.dataset.thread === active.id && el.dataset.owner === state.user?.uid) {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const atEnd = messages.scrollHeight - messages.clientHeight - messages.scrollTop < 48;
+    messages.replaceChildren(...template.content.querySelector('#dm-messages').childNodes);
+    if (atEnd) messages.scrollTop = messages.scrollHeight;
+    el.querySelector('.dm-list').replaceWith(template.content.querySelector('.dm-list'));
+    el.querySelector('.dm-chat-head').replaceWith(template.content.querySelector('.dm-chat-head'));
+  } else {
+    el.dataset.thread = active?.id || '';
+    el.dataset.owner = state.user?.uid || '';
+    el.innerHTML = markup;
+  }
 }
 
 function otherMember(thread) {
@@ -98,7 +112,7 @@ function renderDmChat(thread) {
     </div>
     ${asNpcBar}
     <form class="dm-compose" onsubmit="submitDm(event, '${thread.id}')">
-      <input class="input" id="dm-input" maxlength="500" placeholder="Mensagem…" autocomplete="off"/>
+      <input class="input" id="dm-input" maxlength="500" enterkeyhint="send" aria-label="Mensagem" placeholder="Mensagem…" autocomplete="off"/>
       <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
     </form>`;
 }
@@ -131,7 +145,7 @@ async function submitDm(e, threadId) {
   } else {
     await sendDm(threadId, text);
   }
-  if (input) input.value = '';
+  if (input?.value === text) input.value = '';
 }
 
 async function sendDmAsNpc(threadId, text, handle) {
